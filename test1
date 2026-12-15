@@ -34,7 +34,6 @@ USERS_DB = {
     }
 }
 
-# กำหนดค่าเริ่มต้นของ Session State
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 if "user_id" not in st.session_state:
@@ -42,13 +41,12 @@ if "user_id" not in st.session_state:
 if "users_data" not in st.session_state:
     st.session_state.users_data = USERS_DB
 if "page" not in st.session_state:
-    st.session_state.page = "dashboard"  # dashboard, topup, success
+    st.session_state.page = "dashboard"
 if "topup_amount" not in st.session_state:
     st.session_state.topup_amount = 100.0
 if "last_topup" not in st.session_state:
     st.session_state.last_topup = 0.0
 
-# ฟังก์ชันเปลี่ยนหน้า
 def go_to(page_name):
     st.session_state.page = page_name
 
@@ -67,7 +65,6 @@ def show_login_screen():
         submitted = st.form_submit_button("เข้าสู่ระบบ (Login)", type="primary", use_container_width=True)
 
         if submitted:
-            # ตรวจสอบบัญชีผู้ใช้ (ตามผังงาน: ถูกต้อง -> Dashboard / ไม่ถูกต้อง -> แจ้งเตือน)
             if user_id in st.session_state.users_data and st.session_state.users_data[user_id]["password"] == password:
                 st.session_state.logged_in = True
                 st.session_state.user_id = user_id
@@ -81,14 +78,12 @@ def show_login_screen():
         st.write("- **นักเรียน:** รหัส `65001` | รหัสผ่าน `1234`")
         st.write("- **บุคลากร:** รหัส `10001` | รหัสผ่าน `admin`")
 
-
 # ==========================================
 # 3. หน้าหลัก & ตรวจสอบยอดเงิน (Main Dashboard)
 # ==========================================
 def show_dashboard():
     user = st.session_state.users_data[st.session_state.user_id]
 
-    # แถบเมนูด้านข้าง (Sidebar) ตามแบบร่าง UI
     with st.sidebar:
         st.markdown("### 🏫 เมนูระบบ")
         st.write(f"ผู้ใช้งาน: **{user['name']}**")
@@ -106,10 +101,8 @@ def show_dashboard():
             st.session_state.page = "dashboard"
             st.rerun()
 
-    # ส่วนหัวหน้าหลัก
     st.subheader(f"👋 ยินดีต้อนรับ: {user['name']}")
 
-    # การ์ดแสดงยอดเงินคงเหลือ & สถานะบัญชี
     col1, col2 = st.columns(2)
     with col1:
         st.metric(label="💳 ยอดเงินคงเหลือปัจจุบัน", value=f"{user['balance']:,.2f} บาท")
@@ -118,7 +111,6 @@ def show_dashboard():
 
     st.divider()
 
-    # Navigation Tabs ตาม UI Wireframe
     tab1, tab2, tab3 = st.tabs(["💰 เติมเงิน", "📜 ประวัติการเงิน", "⚙️ ข้อมูลผู้ใช้"])
 
     with tab1:
@@ -141,9 +133,8 @@ def show_dashboard():
         st.write(f"**ชื่อ-นามสกุล:** {user['name']}")
         st.write(f"**สถานะบัตร:** {user['status']}")
 
-
 # ==========================================
-# 4. หน้าเติมเงิน (Top-up Screen - ป้อนยอดเงิน & PromptPay)
+# 4. หน้าเติมเงิน (Top-up Screen)
 # ==========================================
 def show_topup_screen():
     if st.button("⬅️ ย้อนกลับหน้าหลัก"):
@@ -153,7 +144,6 @@ def show_topup_screen():
     st.title("เติมเงินออนไลน์ (Online Top-up)")
     st.write("**เลือกจำนวนเงินด่วน (Quick Select):**")
 
-    # ปุ่มเลือกจำนวนเงินด่วน 4 ปุ่ม ตามแบบร่าง
     c1, c2 = st.columns(2)
     with c1:
         if st.button("+20 บาท", use_container_width=True):
@@ -166,7 +156,6 @@ def show_topup_screen():
         if st.button("+200 บาท", use_container_width=True):
             st.session_state.topup_amount = 200.0
 
-    # ช่องป้อนจำนวนเงิน
     amount = st.number_input(
         "หรือป้อนจำนวนเงินที่ต้องการเติม (บาท):",
         min_value=1.0,
@@ -176,7 +165,6 @@ def show_topup_screen():
     )
     st.session_state.topup_amount = amount
 
-    # ส่วนจำลองการสแกน QR Code (PromptPay) ตามผังงาน
     with st.expander("📱 แสดง QR Code (PromptPay) สำหรับชำระเงิน", expanded=True):
         st.write(f"ยอดชำระเงิน: **{amount:,.2f} บาท**")
         st.image(
@@ -185,9 +173,7 @@ def show_topup_screen():
         )
         st.caption("💡 โหมดจำลอง: กดปุ่ม 'ยืนยันการเติมเงิน' ด้านล่างเพื่อทดสอบระบบ")
 
-    # ปุ่มยืนยัน / ยกเลิก (ตามเงื่อนไข: ยืนยันการชำระเงินสำเร็จ? ใช่/ไม่)
     if st.button("✅ ยืนยันการเติมเงิน (Confirm Top-up)", type="primary", use_container_width=True):
-        # อัปเดตยอดเงินในระบบ + บันทึกประวัติ
         user = st.session_state.users_data[st.session_state.user_id]
         user["balance"] += amount
         now_str = datetime.now().strftime("%d %b %Y %H:%M")
@@ -204,7 +190,6 @@ def show_topup_screen():
     if st.button("❌ ยกเลิก / ย้อนกลับหน้าหลัก", use_container_width=True):
         go_to("dashboard")
         st.rerun()
-
 
 # ==========================================
 # 5. หน้ายืนยันเติมเงินสำเร็จ (Top-up Success)
@@ -225,7 +210,6 @@ def show_success_screen():
     if st.button("กลับสู่หน้าหลัก (Back to Dashboard)", type="primary", use_container_width=True):
         go_to("dashboard")
         st.rerun()
-
 
 # ==========================================
 # ตัวควบคุมหลัก (Main Controller)
