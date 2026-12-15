@@ -15,7 +15,7 @@ st.set_page_config(
 USERS_DB = {
     "54168": {
         "password": "1234",
-        "name": "น.ส. พัทธ์ธ๊รา ศรีเสน่ห์ (ม.4/9)",
+        "name": "น.ส. พัทธ์ธีรา ศรีเสน่ห์ (ม.4/9)",
         "balance": 150.00,
         "status": "ปกติ",
         "transactions": [
