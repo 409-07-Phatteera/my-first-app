@@ -280,9 +280,3 @@ else:
         show_topup_screen()
     elif st.session_state.page == "success":
         show_success_screen()
-
-[theme]
-backgroundColor = "#F0F8FF"          # สีพื้นหลังหลัก (เช่น สีเทาอ่อน)
-secondaryBackgroundColor = "#FFFFFF" # สีพื้นหลังของแถบด้านข้าง (Sidebar)
-textColor = "#000000"                # สีตัวอักษร
-primaryColor = "#E6E6FA"             # สีหลักของปุ่มหรือวิดเจ็ต
